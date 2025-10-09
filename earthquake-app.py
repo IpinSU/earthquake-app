@@ -6,9 +6,9 @@ from datetime import datetime
 import pytz
 
 import cv2
-import tkinter as tk
-from tkinter import Label, Button
-from PIL import Image, ImageTk
+from PIL import Image
+import numpy as np
+import time
 
 # Function to fetch earthquake data
 def fetch_earthquake_data(url):
@@ -102,57 +102,56 @@ st.sidebar.info(
     """
 )
 
-# Inisialisasi jendela utama
-window = tk.Tk()
-window.title("Webcam Viewer")
-window.geometry("800x600")
+st.set_page_config(page_title="Webcam Stream", page_icon="📷", layout="centered")
 
-# Variabel global
-cap = None
-running = False
+st.title("📷 Aplikasi Webcam di Browser")
+st.write("Klik tombol di bawah untuk mengaktifkan atau menonaktifkan kamera.")
 
-# Label untuk menampilkan frame
-label = Label(window)
-label.pack()
+# Tombol kontrol
+start = st.button("▶️ Aktifkan Kamera")
+stop = st.button("⏹️ Nonaktifkan Kamera")
 
-def start_camera():
-    global cap, running
-    if running:
-        return  # Jika sudah jalan, jangan buka ulang
+# Tempat untuk menampilkan video
+frame_placeholder = st.empty()
+
+# Variabel status kamera
+if "camera_running" not in st.session_state:
+    st.session_state.camera_running = False
+
+# Jika tombol aktif ditekan
+if start:
+    st.session_state.camera_running = True
+
+# Jika tombol nonaktif ditekan
+if stop:
+    st.session_state.camera_running = False
+    frame_placeholder.empty()
+    st.warning("Kamera telah dimatikan.")
+
+# Jalankan kamera jika aktif
+if st.session_state.camera_running:
     cap = cv2.VideoCapture(0)
+
     if not cap.isOpened():
-        print("❌ Kamera tidak dapat dibuka.")
-        return
-    running = True
-    show_frame()
+        st.error("Tidak dapat membuka kamera. Pastikan kamera tersedia.")
+        st.session_state.camera_running = False
+    else:
+        st.info("Kamera aktif. Tekan tombol 'Nonaktifkan Kamera' untuk berhenti.")
 
-def stop_camera():
-    global cap, running
-    running = False
-    if cap is not None:
-        cap.release()
-        cap = None
-    label.config(image='')  # Bersihkan tampilan
+        while st.session_state.camera_running:
+            ret, frame = cap.read()
+            if not ret:
+                st.error("Gagal membaca frame dari kamera.")
+                break
 
-def show_frame():
-    global cap, running
-    if running and cap is not None:
-        ret, frame = cap.read()
-        if ret:
-            # Ubah BGR (OpenCV) ke RGB (Tkinter)
+            # Konversi warna BGR (OpenCV) ke RGB (Streamlit)
             frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             img = Image.fromarray(frame)
-            imgtk = ImageTk.PhotoImage(image=img)
-            label.imgtk = imgtk
-            label.configure(image=imgtk)
-        label.after(10, show_frame)
 
-# Tombol kontrol kamera
-btn_start = Button(window, text="Start Camera", command=start_camera, bg="green", fg="white", font=("Arial", 12, "bold"))
-btn_start.pack(pady=10)
+            # Tampilkan frame ke browser
+            frame_placeholder.image(img, channels="RGB")
 
-btn_stop = Button(window, text="Stop Camera", command=stop_camera, bg="red", fg="white", font=("Arial", 12, "bold"))
-btn_stop.pack(pady=10)
+            # Tambahkan delay ringan agar tidak terlalu berat
+            time.sleep(0.03)
 
-# Jalankan GUI
-window.mainloop()
+        cap.release()
