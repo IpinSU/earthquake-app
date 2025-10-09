@@ -1,3 +1,6 @@
 streamlit
 plotly
 pytz
+opencv-python==4.10.0.84
+numpy==1.26.4
+Pillow==10.3.0
