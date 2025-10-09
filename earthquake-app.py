@@ -5,6 +5,11 @@ import requests
 from datetime import datetime
 import pytz
 
+import cv2
+import tkinter as tk
+from tkinter import Label, Button
+from PIL import Image, ImageTk
+
 # Function to fetch earthquake data
 def fetch_earthquake_data(url):
     response = requests.get(url)
@@ -96,3 +101,58 @@ st.sidebar.info(
     Gunakan penggeser untuk menyaring gempa bumi berdasarkan magnitudonya. Waktu ditampilkan dalam format UTC dan waktu lokal.
     """
 )
+
+# Inisialisasi jendela utama
+window = tk.Tk()
+window.title("Webcam Viewer")
+window.geometry("800x600")
+
+# Variabel global
+cap = None
+running = False
+
+# Label untuk menampilkan frame
+label = Label(window)
+label.pack()
+
+def start_camera():
+    global cap, running
+    if running:
+        return  # Jika sudah jalan, jangan buka ulang
+    cap = cv2.VideoCapture(0)
+    if not cap.isOpened():
+        print("❌ Kamera tidak dapat dibuka.")
+        return
+    running = True
+    show_frame()
+
+def stop_camera():
+    global cap, running
+    running = False
+    if cap is not None:
+        cap.release()
+        cap = None
+    label.config(image='')  # Bersihkan tampilan
+
+def show_frame():
+    global cap, running
+    if running and cap is not None:
+        ret, frame = cap.read()
+        if ret:
+            # Ubah BGR (OpenCV) ke RGB (Tkinter)
+            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            img = Image.fromarray(frame)
+            imgtk = ImageTk.PhotoImage(image=img)
+            label.imgtk = imgtk
+            label.configure(image=imgtk)
+        label.after(10, show_frame)
+
+# Tombol kontrol kamera
+btn_start = Button(window, text="Start Camera", command=start_camera, bg="green", fg="white", font=("Arial", 12, "bold"))
+btn_start.pack(pady=10)
+
+btn_stop = Button(window, text="Stop Camera", command=stop_camera, bg="red", fg="white", font=("Arial", 12, "bold"))
+btn_stop.pack(pady=10)
+
+# Jalankan GUI
+window.mainloop()
