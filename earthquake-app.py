@@ -96,3 +96,4 @@ st.sidebar.info(
     Gunakan penggeser untuk menyaring gempa bumi berdasarkan magnitudonya. Waktu ditampilkan dalam format UTC dan waktu lokal.
     """
 )
+
