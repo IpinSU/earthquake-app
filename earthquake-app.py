@@ -5,11 +5,6 @@ import requests
 from datetime import datetime
 import pytz
 
-import cv
-from PIL import Image
-import numpy as np
-import time
-
 # Function to fetch earthquake data
 def fetch_earthquake_data(url):
     response = requests.get(url)
@@ -101,57 +96,3 @@ st.sidebar.info(
     Gunakan penggeser untuk menyaring gempa bumi berdasarkan magnitudonya. Waktu ditampilkan dalam format UTC dan waktu lokal.
     """
 )
-
-st.set_page_config(page_title="Webcam Stream", page_icon="📷", layout="centered")
-
-st.title("📷 Aplikasi Webcam di Browser")
-st.write("Klik tombol di bawah untuk mengaktifkan atau menonaktifkan kamera.")
-
-# Tombol kontrol
-start = st.button("▶️ Aktifkan Kamera")
-stop = st.button("⏹️ Nonaktifkan Kamera")
-
-# Tempat untuk menampilkan video
-frame_placeholder = st.empty()
-
-# Variabel status kamera
-if "camera_running" not in st.session_state:
-    st.session_state.camera_running = False
-
-# Jika tombol aktif ditekan
-if start:
-    st.session_state.camera_running = True
-
-# Jika tombol nonaktif ditekan
-if stop:
-    st.session_state.camera_running = False
-    frame_placeholder.empty()
-    st.warning("Kamera telah dimatikan.")
-
-# Jalankan kamera jika aktif
-if st.session_state.camera_running:
-    cap = cv2.VideoCapture(0)
-
-    if not cap.isOpened():
-        st.error("Tidak dapat membuka kamera. Pastikan kamera tersedia.")
-        st.session_state.camera_running = False
-    else:
-        st.info("Kamera aktif. Tekan tombol 'Nonaktifkan Kamera' untuk berhenti.")
-
-        while st.session_state.camera_running:
-            ret, frame = cap.read()
-            if not ret:
-                st.error("Gagal membaca frame dari kamera.")
-                break
-
-            # Konversi warna BGR (OpenCV) ke RGB (Streamlit)
-            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            img = Image.fromarray(frame)
-
-            # Tampilkan frame ke browser
-            frame_placeholder.image(img, channels="RGB")
-
-            # Tambahkan delay ringan agar tidak terlalu berat
-            time.sleep(0.03)
-
-        cap.release()
