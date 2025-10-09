@@ -5,7 +5,7 @@ import requests
 from datetime import datetime
 import pytz
 
-import cv2
+import cv
 from PIL import Image
 import numpy as np
 import time
