@@ -39,7 +39,7 @@ historical_earthquake_data = fetch_earthquake_data(historical_url)
 
 # Streamlit app layout
 st.title("Aplikasi Web Monitoring Gempa Real-Time")
-st.markdown("This app visualizes real-time and historical earthquake data from the US Geological Survey (USGS).")
+st.markdown("Aplikasi ini menampilkan data gempa bumi secara real-time dan historis dari Survei Geologi Amerika Serikat (USGS).")
 
 # Filter by magnitude
 min_magnitude = st.slider("Minimum Magnitude", min_value=0.0, max_value=10.0, value=1.0, step=0.1)
@@ -57,7 +57,7 @@ fig_realtime = px.scatter_mapbox(
     hover_data={"time_utc": True, "time_local": True, "magnitude": True},
     zoom=1,
     height=600,
-    title="Recent Earthquakes (Last Hour)"
+    title="Gempa Bumi Terkini (Dalam 60 Menit Terakhir)"
 )
 
 # Create a Plotly map for historical earthquakes
@@ -71,7 +71,7 @@ fig_historical = px.scatter_mapbox(
     hover_data={"time_utc": True, "time_local": True, "magnitude": True},
     zoom=1,
     height=600,
-    title="Historical Earthquakes (Last Month)"
+    title="Gempa Bumi Historis (Bulan Lalu)"
 )
 
 fig_realtime.update_layout(mapbox_style="open-street-map")
@@ -82,10 +82,10 @@ st.plotly_chart(fig_realtime)
 st.plotly_chart(fig_historical)
 
 # Display the filtered raw data
-st.subheader("Filtered Real-Time Earthquake Data")
+st.subheader("Data Gempa Bumi Real-Time yang Disaring")
 st.write(filtered_realtime_data)
 
-st.subheader("Filtered Historical Earthquake Data")
+st.subheader("Data Gempa Bumi Historis yang Disaring")
 st.write(filtered_historical_data)
 
 # Additional Information
