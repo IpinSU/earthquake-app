@@ -38,7 +38,7 @@ historical_url = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_
 historical_earthquake_data = fetch_earthquake_data(historical_url)
 
 # Streamlit app layout
-st.title("Real-Time Earthquake Monitoring Webapp")
+st.title("Aplikasi Web Monitoring Gempa Real-Time")
 st.markdown("This app visualizes real-time and historical earthquake data from the US Geological Survey (USGS).")
 
 # Filter by magnitude
@@ -89,10 +89,10 @@ st.subheader("Filtered Historical Earthquake Data")
 st.write(filtered_historical_data)
 
 # Additional Information
-st.sidebar.subheader("About This App")
+st.sidebar.subheader("Tentang Aplikasi Ini")
 st.sidebar.info(
     """
-    This application fetches real-time and historical earthquake data from the USGS API and visualizes it on interactive maps.
-    Use the slider to filter earthquakes by magnitude. The times are displayed in both UTC and local time.
+    Aplikasi ini mengambil data gempa bumi secara real-time dan historis dari API USGS dan menampilkannya pada peta interaktif.
+    Gunakan penggeser untuk menyaring gempa bumi berdasarkan magnitudonya. Waktu ditampilkan dalam format UTC dan waktu lokal.
     """
 )
